@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Catalog and order pricing live in `src/lib/catalog.ts`; the server recomputes totals from it in `src/lib/orders.functions.ts`. Why: prices sent by the browser are never trusted.
+- Order requests are inserted only from server code with the admin client; `order_requests` has no anon/authenticated access. Why: visitors must never read other people's contacts.
+- The site is dark-only: `:root` in `src/styles.css` holds the single theme. Why: the brand look is night photography; no light variant exists.
+- Scroll reveals use the CSS `reveal` utility (scroll-driven animation), not JS observers. Why: content stays visible without JS and under reduced motion.
