@@ -134,6 +134,55 @@
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Each layer travels a whole number of its own tiles, so the loop is seamless. */
+@keyframes snowfall {
+  from {
+    background-position:
+      0 0,
+      70px 30px,
+      20px 50px;
+  }
+  to {
+    background-position:
+      140px 560px,
+      -150px 470px,
+      110px 320px;
+  }
+}
+
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+@utility snow {
+  @media (prefers-reduced-motion: no-preference) {
+    background-image:
+      radial-gradient(circle, oklch(1 0 0 / 0.75) 0 1px, transparent 1.6px),
+      radial-gradient(circle, oklch(1 0 0 / 0.5) 0 1.6px, transparent 2.4px),
+      radial-gradient(circle, oklch(1 0 0 / 0.35) 0 0.8px, transparent 1.4px);
+    background-size:
+      140px 140px,
+      220px 220px,
+      90px 90px;
+    animation: snowfall 16s linear infinite;
+  }
+}
+
 /* Scroll-driven reveal: pure CSS, content stays visible where unsupported. */
 @utility reveal {
   @supports (animation-timeline: view()) {

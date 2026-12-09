@@ -54,21 +54,25 @@ function ProductCard({ product }: { product: Product }) {
   const { qtyOf, setQty } = useCart();
   const inCart = qtyOf(product.id) > 0;
   return (
-    <li className="reveal flex flex-col overflow-hidden rounded-lg border border-border bg-card">
-      <img
-        src={PRODUCT_IMAGES[product.id]}
-        alt={`Приманка «${product.name}», ${product.sizeMm} мм`}
-        loading="lazy"
-        width={1024}
-        height={1024}
-        className="aspect-square w-full object-cover"
-      />
+    <li className="reveal group flex flex-col overflow-hidden rounded-lg border border-border bg-card">
+      <div className="overflow-hidden">
+        <img
+          src={PRODUCT_IMAGES[product.id]}
+          alt={`Приманка «${product.name}», ${product.sizeMm} мм`}
+          loading="lazy"
+          width={1024}
+          height={1024}
+          className="aspect-square w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+        />
+      </div>
       <div className="flex flex-1 flex-col p-3.5 sm:p-5">
         <div className="flex items-baseline justify-between gap-2">
           <h3 className="min-w-0 truncate font-display text-xl font-medium uppercase tracking-wide sm:text-2xl">
             {product.name}
           </h3>
-          <span className="shrink-0 font-display text-base text-foreground/50 sm:text-lg">{product.sizeMm}</span>
+          <span className="shrink-0 font-display text-base text-foreground/50 sm:text-lg">
+            {product.sizeMm}
+          </span>
         </div>
         <p className="mt-1.5 text-sm leading-snug text-muted-foreground">{product.tagline}</p>
         <p className="mt-3 text-xs uppercase tracking-wider text-muted-foreground">

@@ -1,4 +1,5 @@
 import { ShoppingBag } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import heroImg from "@/assets/hero.jpg";
 import storyHands from "@/assets/story-hands.jpg";
@@ -6,6 +7,8 @@ import storyIce from "@/assets/story-ice.jpg";
 import storyWater from "@/assets/story-water.jpg";
 import { useCart } from "@/lib/cart";
 import { cn } from "@/lib/utils";
+
+import { CineStory } from "./cine-story";
 
 export function LogoMark({ className }: { className?: string }) {
   return (
@@ -24,13 +27,21 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8">
         <a href="#top" className="flex items-center gap-2.5 text-foreground">
           <LogoMark className="size-7" />
-          <span className="font-display text-lg font-medium uppercase tracking-[0.3em]">Протока</span>
+          <span className="font-display text-lg font-medium uppercase tracking-[0.3em]">
+            Протока
+          </span>
         </a>
         <nav className="flex items-center gap-6" aria-label="Основная навигация">
-          <a href="#story" className="eyebrow hidden text-foreground/80 transition-colors hover:text-foreground sm:block">
+          <a
+            href="#story"
+            className="eyebrow hidden text-foreground/80 transition-colors hover:text-foreground sm:block"
+          >
             История
           </a>
-          <a href="#catalog" className="eyebrow hidden text-foreground/80 transition-colors hover:text-foreground sm:block">
+          <a
+            href="#catalog"
+            className="eyebrow hidden text-foreground/80 transition-colors hover:text-foreground sm:block"
+          >
             Каталог
           </a>
           <button
@@ -54,7 +65,10 @@ export function SiteHeader() {
 
 export function Hero() {
   return (
-    <section id="top" className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden">
+    <section
+      id="top"
+      className="relative isolate flex min-h-svh flex-col justify-end overflow-hidden"
+    >
       {/* Phone: the photo fills the upper part and fades out so the angler stays above the headline.
           Wide screens: the photo is widened so the angler sits to the right of the headline. */}
       <div className="absolute left-0 top-0 -z-20 h-[74%] w-full mask-b-from-65% sm:h-full sm:mask-none lg:w-[125%]">
@@ -67,18 +81,24 @@ export function Hero() {
           className="hero-zoom size-full object-cover object-[45%_center]"
         />
       </div>
+      <div className="snow absolute inset-0 -z-10 mask-b-from-40%" aria-hidden="true" />
       <div className="bg-scrim-bottom absolute inset-0 -z-10" />
       <div className="mx-auto w-full max-w-7xl px-5 pb-14 sm:px-8 sm:pb-20">
         <p className="eyebrow text-primary">Силикон для зимней рыбалки</p>
         <h1 className="mt-4 font-display text-[clamp(3rem,13vw,7.5rem)] font-medium uppercase leading-[0.92] tracking-tight">
-          Тишина.
-          <br />
-          Лёд.
-          <br />
-          Поклёвка.
+          {["Тишина.", "Лёд.", "Поклёвка."].map((line, i) => (
+            <span
+              key={line}
+              className="rise block"
+              style={{ animationDelay: `${0.25 + i * 0.22}s` }}
+            >
+              {line}
+            </span>
+          ))}
         </h1>
         <p className="mt-6 max-w-md text-base text-foreground/80 sm:text-lg">
-          Мягкие приманки, которые играют подо льдом как живые. Сделаны для тех, кто выходит на лёд затемно.
+          Мягкие приманки, которые играют подо льдом как живые. Сделаны для тех, кто выходит на лёд
+          затемно.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <a
@@ -99,7 +119,7 @@ export function Hero() {
   );
 }
 
-const CHAPTERS = [
+export const CHAPTERS = [
   {
     n: "01",
     title: "Лёд",
@@ -124,6 +144,14 @@ const CHAPTERS = [
 ] as const;
 
 export function Story() {
+  // The pinned, scroll-scrubbed version turns on after hydration and only when motion is welcome;
+  // until then (and without JS) the plain chapter list below is what renders.
+  const [cinematic, setCinematic] = useState(false);
+  useEffect(() => {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) setCinematic(true);
+  }, []);
+  if (cinematic) return <CineStory />;
+
   return (
     <section id="story" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-32">
       <div className="reveal max-w-2xl">
@@ -152,7 +180,9 @@ export function Story() {
               <p className="font-display text-7xl font-medium leading-none text-foreground/15 sm:text-9xl">
                 {chapter.n}
               </p>
-              <h3 className="mt-4 font-display text-3xl font-medium uppercase sm:text-5xl">{chapter.title}</h3>
+              <h3 className="mt-4 font-display text-3xl font-medium uppercase sm:text-5xl">
+                {chapter.title}
+              </h3>
               <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
                 {chapter.text}
               </p>
