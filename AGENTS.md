@@ -33,5 +33,6 @@ use the editor.
 - Catalog and order pricing live in `src/lib/catalog.ts`; the server recomputes totals from it in `src/lib/orders.functions.ts`. Why: prices sent by the browser are never trusted.
 - Order requests are inserted only from server code with the admin client; `order_requests` has no anon/authenticated access. Why: visitors must never read other people's contacts.
 - The site is dark-only: `:root` in `src/styles.css` holds the single theme. Why: the brand look is night photography; no light variant exists.
+- Keep verbatim web-font licenses and their upstream sources in `public/fonts/licenses/`, with license tests in `src/test/font-licenses.test.ts`. Why: font usage rights remain auditable alongside the shipped site.
 - Scroll reveals use the CSS `reveal` utility (scroll-driven animation), not JS observers. Why: content stays visible without JS and under reduced motion.
 - Scroll-scrubbed pinned scenes (`cine-story.tsx`) use one rAF scroll handler that writes inline styles through refs, mount only after hydration and never under reduced motion; a static version renders otherwise. Why: scrubbing must work in every browser while content stays readable without JS.
