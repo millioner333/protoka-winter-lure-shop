@@ -2,6 +2,8 @@ import { ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import heroImg from "@/assets/hero.jpg";
+import portraitVideo from "@/assets/protoka-portrait.mp4.asset.json";
+import portraitPoster from "@/assets/protoka-portrait.jpg.asset.json";
 import storyHands from "@/assets/story-hands.jpg";
 import storyIce from "@/assets/story-ice.jpg";
 import storyWater from "@/assets/story-water.jpg";
@@ -83,37 +85,50 @@ export function Hero() {
       </div>
       <div className="snow absolute inset-0 -z-10 mask-b-from-40%" aria-hidden="true" />
       <div className="bg-scrim-bottom absolute inset-0 -z-10" />
-      <div className="mx-auto w-full max-w-7xl px-5 pb-14 sm:px-8 sm:pb-20">
-        <p className="eyebrow text-primary">Силикон для зимней рыбалки</p>
-        <h1 className="mt-4 font-display text-[clamp(3rem,13vw,7.5rem)] font-medium uppercase leading-[0.92] tracking-tight">
-          {["Тишина.", "Лёд.", "Поклёвка."].map((line, i) => (
-            <span
-              key={line}
-              className="rise block"
-              style={{ animationDelay: `${0.25 + i * 0.22}s` }}
+      <div className="mx-auto grid w-full max-w-7xl items-end gap-10 px-5 pb-14 pt-24 sm:px-8 sm:pb-20 md:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)] md:gap-8">
+        <div className="min-w-0">
+          <p className="eyebrow text-primary">Силикон для зимней рыбалки</p>
+          <h1 className="mt-4 font-display text-[clamp(3rem,13vw,7.5rem)] font-medium uppercase leading-[0.92] tracking-tight md:text-[clamp(3rem,8.5vw,7.5rem)]">
+            {["Тишина.", "Лёд.", "Поклёвка."].map((line, i) => (
+              <span
+                key={line}
+                className="rise block"
+                style={{ animationDelay: `${0.25 + i * 0.22}s` }}
+              >
+                {line}
+              </span>
+            ))}
+          </h1>
+          <p className="mt-6 max-w-md text-base text-foreground/80 sm:text-lg">
+            Мягкие приманки, которые играют подо льдом как живые. Сделаны для тех, кто выходит на
+            лёд затемно.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a
+              href="#catalog"
+              className="inline-flex h-12 items-center justify-center rounded-md bg-primary px-7 font-display text-sm font-medium uppercase tracking-[0.18em] text-primary-foreground transition-colors hover:bg-primary/90"
             >
-              {line}
-            </span>
-          ))}
-        </h1>
-        <p className="mt-6 max-w-md text-base text-foreground/80 sm:text-lg">
-          Мягкие приманки, которые играют подо льдом как живые. Сделаны для тех, кто выходит на лёд
-          затемно.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a
-            href="#catalog"
-            className="inline-flex h-12 items-center justify-center rounded-md bg-primary px-7 font-display text-sm font-medium uppercase tracking-[0.18em] text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Смотреть каталог
-          </a>
-          <a
-            href="#story"
-            className="inline-flex h-12 items-center justify-center rounded-md border border-foreground/30 px-7 font-display text-sm font-medium uppercase tracking-[0.18em] text-foreground backdrop-blur-sm transition-colors hover:bg-foreground/10"
-          >
-            История
-          </a>
+              Смотреть каталог
+            </a>
+            <a
+              href="#story"
+              className="inline-flex h-12 items-center justify-center rounded-md border border-foreground/30 px-7 font-display text-sm font-medium uppercase tracking-[0.18em] text-foreground backdrop-blur-sm transition-colors hover:bg-foreground/10"
+            >
+              История
+            </a>
+          </div>
         </div>
+        <video
+          aria-label="Видео на главном экране Протоки"
+          src={portraitVideo.url}
+          poster={portraitPoster.url}
+          controls
+          playsInline
+          preload="none"
+          width={768}
+          height={1344}
+          className="aspect-[4/7] w-full max-w-[360px] justify-self-center rounded-lg border border-foreground/20 bg-background object-contain md:max-h-[min(70svh,630px)] md:w-auto md:max-w-full md:justify-self-end"
+        />
       </div>
     </section>
   );
