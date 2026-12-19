@@ -2,8 +2,6 @@ import { ShoppingBag } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import heroImg from "@/assets/hero.jpg";
-import portraitVideo from "@/assets/protoka-portrait.mp4.asset.json";
-import portraitPoster from "@/assets/protoka-portrait.jpg.asset.json";
 import storyHands from "@/assets/story-hands.jpg";
 import storyIce from "@/assets/story-ice.jpg";
 import storyWater from "@/assets/story-water.jpg";
@@ -120,11 +118,13 @@ export function Hero() {
         </div>
         <video
           aria-label="Видео на главном экране Протоки"
-          src={portraitVideo.url}
-          poster={portraitPoster.url}
-          controls
+          src="/videos/protoka-portrait.mp4"
+          poster="/videos/protoka-portrait.jpg"
+          autoPlay
+          muted
+          loop
           playsInline
-          preload="none"
+          preload="auto"
           width={768}
           height={1344}
           className="aspect-[4/7] w-full max-w-[360px] justify-self-center rounded-lg border border-foreground/20 bg-background object-contain md:max-h-[min(70svh,630px)] md:w-auto md:max-w-full md:justify-self-end"
