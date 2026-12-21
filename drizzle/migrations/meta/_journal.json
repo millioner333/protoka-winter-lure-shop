@@ -8,6 +8,13 @@
       "when": 1796838825286,
       "tag": "0000_create_order_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797869516581,
+      "tag": "0001_create_contact_requests",
+      "breakpoints": true
     }
   ]
 }

@@ -23,7 +23,32 @@ export function formatTelegramOrder(order: TelegramOrder) {
   ].join("\n");
 }
 
-export async function sendTelegramOrder(order: TelegramOrder): Promise<boolean> {
+export type TelegramContact = {
+  id: string;
+  name: string;
+  phone: string;
+  message?: string;
+};
+
+export function formatTelegramContact(contact: TelegramContact) {
+  return [
+    "Новая заявка с сайта · Протока",
+    `№ ${contact.id}`,
+    `Имя: ${contact.name}`,
+    `Телефон: ${contact.phone}`,
+    ...(contact.message ? [`Сообщение: ${contact.message}`] : []),
+  ].join("\n");
+}
+
+export function sendTelegramOrder(order: TelegramOrder): Promise<boolean> {
+  return sendTelegramText(formatTelegramOrder(order));
+}
+
+export function sendTelegramContact(contact: TelegramContact): Promise<boolean> {
+  return sendTelegramText(formatTelegramContact(contact));
+}
+
+async function sendTelegramText(text: string): Promise<boolean> {
   const token = process.env["TELEGRAM_BOT_TOKEN"];
   if (!token) {
     console.error("Telegram notification is not configured");
@@ -33,7 +58,7 @@ export async function sendTelegramOrder(order: TelegramOrder): Promise<boolean> 
     const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: "8619890195", text: formatTelegramOrder(order), link_preview_options: { is_disabled: true } }),
+      body: JSON.stringify({ chat_id: "8619890195", text, link_preview_options: { is_disabled: true } }),
       signal: AbortSignal.timeout(8000),
     });
     // Never log the request URL, provider body or exception: they can contain credentials or customer data.

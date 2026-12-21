@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createCaptcha, verifyCaptcha } from "@/lib/captcha.server";
 import { orderSchema, resolveLines } from "@/lib/catalog";
-import { formatTelegramOrder, sendTelegramOrder } from "@/lib/telegram.server";
+import { contactSchema } from "@/lib/contact";
+import { formatTelegramContact, formatTelegramOrder, sendTelegramContact, sendTelegramOrder } from "@/lib/telegram.server";
 
 const fixtureKey = "test-only-not-a-real-secret";
 function answer(question: string) { return String(question.split(" + ").reduce((sum, n) => sum + Number(n), 0)); }
@@ -51,5 +52,22 @@ describe("Telegram notification", () => {
     vi.stubEnv("TELEGRAM_BOT_TOKEN", "test-fixture");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ ok: false }, { status: 403 })));
     expect(await sendTelegramOrder(order)).toBe(false);
+  });
+  it("sends bottom-form requests to the same chat with name, phone and message", async () => {
+    vi.stubEnv("TELEGRAM_BOT_TOKEN", "test-fixture");
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    const contact = { id: "test-contact", name: "Тест", phone: "+79990000000", message: "Перезвоните" };
+    expect(await sendTelegramContact(contact)).toBe(true);
+    const body = JSON.parse(fetchMock.mock.calls[0]?.[1]?.body ?? "{}");
+    expect(body.chat_id).toBe("8619890195");
+    expect(body.text).toBe(formatTelegramContact(contact));
+    expect(body.text).toContain("+79990000000");
+    expect(body.text).toContain("Перезвоните");
+  });
+  it("requires name, phone and captcha on the bottom form", () => {
+    expect(contactSchema.safeParse({ name: "Тест", phone: "+79990000000" }).success).toBe(false);
+    expect(contactSchema.safeParse({ name: "", phone: "+79990000000", captchaToken: "t", captchaAnswer: "5" }).success).toBe(false);
+    expect(contactSchema.safeParse({ name: "Тест", phone: "+79990000000", captchaToken: "t", captchaAnswer: "5" }).success).toBe(true);
   });
 });

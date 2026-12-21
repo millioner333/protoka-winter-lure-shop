@@ -249,6 +249,9 @@ export function SiteFooter() {
           <a href="#catalog" className="hover:text-foreground">
             Каталог
           </a>
+          <a href="#contact" className="hover:text-foreground">
+            Заявка
+          </a>
           <a href="#top" className="hover:text-foreground">
             Наверх
           </a>

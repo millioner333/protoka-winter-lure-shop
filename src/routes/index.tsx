@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { CartBar, CartSheet } from "@/components/site/cart-sheet";
 import { Catalog } from "@/components/site/catalog";
+import { ContactSection } from "@/components/site/contact-form";
 import { Hero, SiteFooter, SiteHeader, Story } from "@/components/site/sections";
 import { CartProvider } from "@/lib/cart";
 
@@ -33,6 +34,7 @@ function Index() {
         <Hero />
         <Story />
         <Catalog />
+        <ContactSection />
       </main>
       <SiteFooter />
       <CartBar />
