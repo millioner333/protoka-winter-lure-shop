@@ -126,6 +126,19 @@ export function Hero() {
               height={1920}
               className="absolute inset-0 size-full object-cover"
             />
+            <video
+              aria-label="Анимация из фотографии под каталогом"
+              src="/videos/protoka-green-motion.mp4"
+              poster="/videos/protoka-green-motion.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              width={1080}
+              height={1920}
+              className="relative size-full object-cover"
+            />
           </div>
         </div>
         <video
