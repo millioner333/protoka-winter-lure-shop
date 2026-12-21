@@ -76,6 +76,7 @@ export function Hero() {
           src={heroImg}
           alt="Рыбак у лунки на замёрзшей протоке в синих сумерках"
           fetchPriority="high"
+          loading="eager"
           width={1792}
           height={1008}
           className="hero-zoom size-full object-cover object-[45%_center]"
@@ -114,6 +115,17 @@ export function Hero() {
             >
               История
             </a>
+          </div>
+          <div className="relative mt-6 aspect-[9/16] w-full max-w-[280px] overflow-hidden rounded-lg border border-foreground/20 bg-background">
+            <img
+              src="/videos/protoka-green-motion.jpg"
+              alt="Мужчина в чёрной одежде на фоне зелёного тумана"
+              loading="eager"
+              fetchPriority="high"
+              width={1080}
+              height={1920}
+              className="absolute inset-0 size-full object-cover"
+            />
           </div>
         </div>
         <video
