@@ -51,6 +51,9 @@ export const orderSchema = z.object({
     .trim()
     .regex(/^\+?[\d\s()-]{7,20}$/, "Укажите телефон"),
   comment: z.string().trim().max(500).optional(),
+  captchaToken: z.string().min(1, "Загрузите проверку").max(512),
+  captchaAnswer: z.string().trim().regex(/^\d{1,2}$/, "Решите простой пример"),
+  website: z.string().max(200).optional(),
   items: z
     .array(z.object({ id: z.string().max(40), qty: z.number().int().min(1).max(99) }))
     .min(1)

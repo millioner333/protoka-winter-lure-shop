@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +15,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
 import { formatRub, orderSchema, PRODUCTS } from "@/lib/catalog";
-import { submitOrder } from "@/lib/orders.functions";
+import { getOrderCaptcha, submitOrder } from "@/lib/orders.functions";
 
 import { PRODUCT_IMAGES, QtyStepper } from "./catalog";
 
@@ -48,6 +48,20 @@ export function CartSheet() {
   const [comment, setComment] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [captcha, setCaptcha] = useState<{ question: string; token: string } | null>(null);
+  const [captchaAnswer, setCaptchaAnswer] = useState("");
+  const [website, setWebsite] = useState("");
+
+  const loadCaptcha = useServerFn(getOrderCaptcha);
+  const captchaMutation = useMutation({
+    mutationFn: loadCaptcha,
+    onSuccess: (result) => { setCaptcha(result); setCaptchaAnswer(""); },
+    onError: () => { setCaptcha(null); setFormError("Не удалось загрузить проверку. Нажмите «Новый пример»."); },
+  });
+  const refreshCaptcha = captchaMutation.mutate;
+  useEffect(() => {
+    if (open) { setCaptcha(null); refreshCaptcha({}); }
+  }, [open, refreshCaptcha]);
 
   const send = useServerFn(submitOrder);
   const mutation = useMutation({
@@ -58,7 +72,9 @@ export function CartSheet() {
         clear();
         setComment("");
       } else {
-        setFormError("Не удалось отправить заявку. Попробуйте ещё раз.");
+        setFormError("message" in result ? result.message ?? "Не удалось отправить заявку. Попробуйте ещё раз." : "Не удалось отправить заявку. Попробуйте ещё раз.");
+        setCaptcha(null);
+        refreshCaptcha({});
       }
     },
     onError: () => setFormError("Не удалось отправить заявку. Попробуйте ещё раз."),
@@ -72,6 +88,9 @@ export function CartSheet() {
       phone,
       comment: comment.trim() || undefined,
       items,
+      captchaToken: captcha?.token ?? "",
+      captchaAnswer,
+      website,
     });
     if (!parsed.success) {
       setFormError(parsed.error.issues[0]?.message ?? "Проверьте данные");
@@ -216,9 +235,23 @@ export function CartSheet() {
                   {formError}
                 </p>
               )}
+              <div className="space-y-2 rounded-md border border-border p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <Label htmlFor="order-captcha">Проверка: {captcha ? `${captcha.question} = ?` : "загрузка…"}</Label>
+                  <button type="button" disabled={captchaMutation.isPending || mutation.isPending} onClick={() => { setCaptcha(null); refreshCaptcha({}); }} className="shrink-0 text-xs text-primary underline disabled:opacity-60">
+                    Новый пример
+                  </button>
+                </div>
+                <Input id="order-captcha" aria-label="Ответ на пример" value={captchaAnswer} onChange={(e) => setCaptchaAnswer(e.target.value)} inputMode="numeric" autoComplete="off" maxLength={2} className="h-11 text-base" required />
+                <p className="text-xs text-muted-foreground">Простая защита от автоматических заявок.</p>
+              </div>
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="order-website">Сайт</label>
+                <input id="order-website" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
+              </div>
               <button
                 type="submit"
-                disabled={mutation.isPending}
+                disabled={mutation.isPending || captchaMutation.isPending || !captcha}
                 className="flex h-12 w-full items-center justify-center rounded-md bg-primary font-display text-sm font-medium uppercase tracking-[0.18em] text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
               >
                 {mutation.isPending ? "Отправляем…" : "Отправить заявку"}
