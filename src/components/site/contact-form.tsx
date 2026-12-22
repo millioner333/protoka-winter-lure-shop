@@ -93,7 +93,7 @@ export function ContactSection() {
             rel="noopener noreferrer"
             className="mt-6 inline-flex h-12 items-center justify-center rounded-md border border-primary px-7 font-display text-sm font-medium uppercase tracking-[0.18em] text-primary transition-colors hover:bg-primary/10"
           >
-            Telegram
+            ЗАКАЖИ
           </a>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
             После отправки заявка автоматически поступит нам в Telegram. Открывать бота для
