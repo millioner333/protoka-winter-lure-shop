@@ -15,6 +15,13 @@
       "when": 1797869516581,
       "tag": "0001_create_contact_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797968431285,
+      "tag": "0002_telegram_conversations",
+      "breakpoints": true
     }
   ]
 }

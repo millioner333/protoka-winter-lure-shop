@@ -70,12 +70,86 @@ export type Database = {
         }
         Relationships: []
       }
+      telegram_sessions: {
+        Row: {
+          chat_id: number
+          customer_name: string
+          last_update_id: number
+          phone: string
+          step: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: number
+          customer_name?: string
+          last_update_id?: number
+          phone?: string
+          step?: string
+          updated_at?: string
+        }
+        Update: {
+          chat_id?: number
+          customer_name?: string
+          last_update_id?: number
+          phone?: string
+          step?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      telegram_updates: {
+        Row: {
+          chat_id: number
+          created_at: string
+          owner_sent: boolean
+          owner_text: string | null
+          reply: string
+          reply_sent: boolean
+          request_id: string | null
+          update_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: number
+          created_at?: string
+          owner_sent?: boolean
+          owner_text?: string | null
+          reply: string
+          reply_sent?: boolean
+          request_id?: string | null
+          update_id: number
+        }
+        Update: {
+          chat_id?: number
+          created_at?: string
+          owner_sent?: boolean
+          owner_text?: string | null
+          reply?: string
+          reply_sent?: boolean
+          request_id?: string | null
+          update_id?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      apply_telegram_step: {
+        Args: {
+          p_chat_id: number
+          p_expected: number
+          p_name: string
+          p_phone: string
+          p_product: string
+          p_reply: string
+          p_step: string
+          p_update_id: number
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never

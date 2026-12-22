@@ -38,3 +38,4 @@ use the editor.
 - Scroll-scrubbed pinned scenes (`cine-story.tsx`) use one rAF scroll handler that writes inline styles through refs, mount only after hydration and never under reduced motion; a static version renders otherwise. Why: scrubbing must work in every browser while content stays readable without JS.
 
 - Order captcha uses a short-lived encrypted challenge; its UUID is the order primary key, so replay cannot insert or notify twice. Why: anti-bot checks and duplicate rejection must hold on the server.
+- Telegram conversations use a secret-verified public webhook and a transactional database transition with update IDs; session state never lives in server memory. Why: retries and server restarts must not duplicate saved applications or mix chats.
