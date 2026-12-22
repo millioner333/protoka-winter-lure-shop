@@ -33,8 +33,8 @@ function Index() {
       <main>
         <Hero />
         <Story />
-        <Catalog />
         <ContactSection />
+        <Catalog />
       </main>
       <SiteFooter />
       <CartBar />

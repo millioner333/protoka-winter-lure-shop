@@ -87,6 +87,18 @@ export function ContactSection() {
             Напишите, что вас интересует, — мы перезвоним, подскажем с выбором приманок и ответим
             на вопросы.
           </p>
+          <a
+            href="https://t.me/testtt3ebot"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex h-12 items-center justify-center rounded-md border border-primary px-7 font-display text-sm font-medium uppercase tracking-[0.18em] text-primary transition-colors hover:bg-primary/10"
+          >
+            Telegram
+          </a>
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
+            После отправки заявка автоматически поступит нам в Telegram. Открывать бота для
+            отправки формы не нужно.
+          </p>
         </div>
 
         {sent ? (
