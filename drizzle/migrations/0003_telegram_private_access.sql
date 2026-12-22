@@ -1,0 +1,1 @@
+REVOKE ALL ON public.telegram_sessions, public.telegram_updates FROM anon, authenticated;
