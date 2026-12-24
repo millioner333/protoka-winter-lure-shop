@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { chatCaptcha } from "@/lib/telegram-webhook.server";
 import { advanceConsentDialog, DOCUMENT_VERSION, OFFER_LABEL, PRIVACY_LABEL, REMINDERS_YES, REMINDERS_NO, type ConsentState } from "@/lib/telegram-consent";
 
 const accepted: ConsentState = { step: "name", customer_name: "", phone: "", last_update_id: 1, legal_version: DOCUMENT_VERSION, offer_accepted_at: "2026-12-24T13:00:00Z", privacy_accepted_at: "2026-12-24T13:01:00Z", reminders_opt_in: true };
@@ -19,11 +20,26 @@ describe("Separate Telegram confirmations", () => {
     expect(advanceConsentDialog({ ...accepted, privacy_accepted_at: null }, "Артём")).toMatchObject({ step: "offer", name: "", event: "reset" });
   });
   it("allows declining reminders without blocking the application", () => {
-    expect(advanceConsentDialog(state("reminders"), REMINDERS_NO)).toMatchObject({ step: "name", event: "reminders_no" });
+    expect(advanceConsentDialog(state("reminders"), REMINDERS_NO)).toMatchObject({ step: "captcha", event: "reminders_no" });
   });
   it("requires an explicit choice to enable reminders", () => {
     expect(advanceConsentDialog(state("reminders"), "да")).toMatchObject({ step: "reminders", event: "stay" });
-    expect(advanceConsentDialog(state("reminders"), REMINDERS_YES)).toMatchObject({ step: "name", event: "reminders_yes" });
+    expect(advanceConsentDialog(state("reminders"), REMINDERS_YES)).toMatchObject({ step: "captcha", event: "reminders_yes" });
+  });
+  it("asks the captcha after both confirmations and before the name", () => {
+    const captcha = { question: "4 + 4", expected: "7" };
+    const asked = advanceConsentDialog(state("reminders"), REMINDERS_NO, DOCUMENT_VERSION, captcha);
+    expect(asked.reply).toContain("4 + 4");
+    expect(advanceConsentDialog(state("captcha"), "Артём", DOCUMENT_VERSION, captcha)).toMatchObject({ step: "captcha", name: "", event: "stay" });
+    expect(advanceConsentDialog(state("captcha"), "8", DOCUMENT_VERSION, captcha)).toMatchObject({ step: "captcha", event: "stay" });
+    expect(advanceConsentDialog(state("captcha"), "7", DOCUMENT_VERSION, captcha)).toMatchObject({ step: "name", event: "captcha", reply: "Ваше имя ?" });
+  });
+  it("gives each chat message its own captcha example with a matching answer", () => {
+    const first = chatCaptcha("fixture-only", 123, 10), second = chatCaptcha("fixture-only", 123, 11);
+    expect(first).toEqual(chatCaptcha("fixture-only", 123, 10));
+    expect([first.question, chatCaptcha("fixture-only", 124, 10).question, second.question].every((q) => /^[1-9] \+ [1-9]$/.test(q))).toBe(true);
+    expect(first.answer).toBe(String(first.question.split(" + ").reduce((sum, n) => sum + Number(n), 0)));
+    expect(() => chatCaptcha("", 123, 10)).toThrow();
   });
   it("asks the original three questions and then completes an application", () => {
     const name = advanceConsentDialog(accepted, "Артём");

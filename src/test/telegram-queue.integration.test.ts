@@ -25,7 +25,10 @@ describe.skipIf(!process.env["SUPABASE_SERVICE_ROLE_KEY"])("Telegram consent tra
       expect((await apply("offer", "privacy")).error).toBeNull();
       expect((await apply("form", "phone", "Тест")).error).not.toBeNull();
       expect((await apply("privacy", "reminders")).error).toBeNull();
-      expect((await apply("reminders_yes", "name")).error).toBeNull();
+      expect((await apply("reminders_yes", "name")).error).not.toBeNull();
+      expect((await apply("reminders_yes", "captcha")).error).toBeNull();
+      expect((await apply("form", "phone", "Тест")).error).not.toBeNull();
+      expect((await apply("captcha", "name")).error).toBeNull();
       expect((await apply("form", "phone", "Тест очереди")).error).toBeNull();
       expect((await apply("form", "product", "Тест очереди", "+70000000000")).error).toBeNull();
       const created = await apply("form", "done", "Тест очереди", "+70000000000", "Мотыль");

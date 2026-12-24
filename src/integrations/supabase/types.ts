@@ -256,6 +256,10 @@ export type Database = {
         Args: { p_id: string; p_sent: boolean }
         Returns: undefined
       }
+      purge_expired_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       telegram_reminder_is_active: { Args: { p_id: string }; Returns: boolean }
     }
     Enums: {

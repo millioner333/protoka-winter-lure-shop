@@ -39,4 +39,5 @@ use the editor.
 
 - Order captcha uses a short-lived encrypted challenge; its UUID is the order primary key, so replay cannot insert or notify twice. Why: anti-bot checks and duplicate rejection must hold on the server.
 - Telegram conversations use a secret-verified public webhook and a transactional database transition with update IDs; session state never lives in server memory. Why: retries and server restarts must not duplicate saved applications or mix chats.
-- Telegram consent changes use the additive consent RPC, immutable acceptance records and a claimed reminder queue; approval and the managed schedule are separate rollout steps. Why: the published legacy bot must keep working, and uncertain Telegram deliveries must not be retried into duplicate reminders.
+- The Telegram captcha example is derived from the secret, chat and update ID, and request data is purged by an hourly database job. Why: no dialog state in server memory, and the retention period the owner chose must hold without manual work.
+- Telegram consent changes use the additive consent RPC, immutable acceptance records and a claimed reminder queue; `APPROVED_DOCUMENT_VERSION` in `src/lib/telegram-consent.ts` switches the consent flow on or off. Why: the published legacy bot must keep working, and uncertain Telegram deliveries must not be retried into duplicate reminders.

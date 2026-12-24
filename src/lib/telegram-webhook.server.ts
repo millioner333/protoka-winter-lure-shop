@@ -1,4 +1,4 @@
-import { createHash, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { advanceDialog, telegramUpdateSchema } from "./telegram-dialog";
 import { advanceConsentDialog, APPROVED_DOCUMENT_VERSION, consentKeyboard } from "./telegram-consent";
@@ -10,6 +10,15 @@ export function webhookSecret(token: string) {
 export function validWebhookSecret(actual: string, token: string) {
   const left = Buffer.from(actual), right = Buffer.from(webhookSecret(token));
   return left.length === right.length && timingSafeEqual(left, right);
+}
+
+// The example is derived from the chat and the update that asked it, so nothing
+// about it is kept in server memory and each wrong answer gets a new example.
+export function chatCaptcha(secret: string, chatId: number, updateId: number) {
+  if (!secret) throw new Error("Captcha is not configured");
+  const hash = createHmac("sha256", secret).update(`telegram-captcha:${chatId}:${updateId}`).digest();
+  const a = 1 + (hash[0] ?? 0) % 9, b = 1 + (hash[1] ?? 0) % 9;
+  return { question: `${a} + ${b}`, answer: String(a + b) };
 }
 
 const deliverySchema = z.object({
@@ -49,7 +58,11 @@ export async function handleTelegramWebhook(request: Request): Promise<Response>
       const { data: state, error: readError } = await supabaseAdmin.from("telegram_sessions").select("step,customer_name,phone,last_update_id,legal_version,offer_accepted_at,privacy_accepted_at,reminders_opt_in").eq("chat_id", chatId).maybeSingle();
       if (readError) throw new Error("Session read failed");
       const version = APPROVED_DOCUMENT_VERSION;
-      const consentNext = version ? advanceConsentDialog(state, text, version) : null;
+      const captchaSecret = process.env["CAPTCHA_SIGNING_SECRET"] ?? "";
+      const consentNext = version ? advanceConsentDialog(state, text, version, {
+        question: chatCaptcha(captchaSecret, chatId, update_id).question,
+        expected: state ? chatCaptcha(captchaSecret, chatId, state.last_update_id).answer : "",
+      }) : null;
       const next = consentNext ?? advanceDialog(state, text);
       const args = {
         p_chat_id: chatId, p_update_id: update_id, p_expected: state?.last_update_id ?? -1,

@@ -1,4 +1,4 @@
-import { advanceDialog, type DialogState } from "./telegram-dialog";
+import { advanceDialog, NAME_QUESTION, type DialogState } from "./telegram-dialog";
 
 export const OFFER_LABEL = "1.Принимаю оферту ✅";
 export const PRIVACY_LABEL = "2.Даю согласие на обработку данных ✅";
@@ -6,8 +6,8 @@ export const REMINDERS_YES = "Да, напоминать";
 export const REMINDERS_NO = "Без напоминаний";
 export const REMINDER_TEXT = "Вас ждут  в магазине !";
 export const DOCUMENT_VERSION = "2026-12-24-v1";
-// Keep the live bot unchanged until the owner approves the actual documents.
-export const APPROVED_DOCUMENT_VERSION: string | null = null;
+// Set to null to switch the bot back to the plain three-question dialog.
+export const APPROVED_DOCUMENT_VERSION: string | null = DOCUMENT_VERSION;
 export const LEGAL_URL = "https://protoka-winter-lure-shop.lovable.app/legal";
 
 export type ConsentState = DialogState & {
@@ -16,7 +16,7 @@ export type ConsentState = DialogState & {
   privacy_accepted_at?: string | null;
   reminders_opt_in?: boolean;
 };
-export type ConsentEvent = "reset" | "offer" | "privacy" | "reminders_yes" | "reminders_no" | "form" | "stay" | "stop" | "cancel" | "support";
+export type ConsentEvent = "reset" | "offer" | "privacy" | "reminders_yes" | "reminders_no" | "captcha" | "form" | "stay" | "stop" | "cancel" | "support";
 
 export function offerPrompt() {
   return `Перед заявкой прочитайте оферту: ${LEGAL_URL}#offer\nЕсли принимаете её условия, нажмите «${OFFER_LABEL}».\nДля отказа отправьте /cancel.`;
@@ -26,7 +26,13 @@ export function privacyPrompt() {
 }
 export const REMINDERS_PROMPT = `Получать три сообщения «${REMINDER_TEXT}» примерно через 5, 10 и 15 минут после заявки?\nВыберите «${REMINDERS_YES}» или «${REMINDERS_NO}». Отказ не мешает подать заявку. Остановить сообщения можно командой /stop.`;
 
-export function advanceConsentDialog(state: ConsentState | null, text: string, version = DOCUMENT_VERSION) {
+// question: the example to show in this reply; expected: the answer to the example shown last time.
+export type CaptchaContext = { question: string; expected: string };
+export function captchaPrompt(question: string) {
+  return `Проверка, что вы не робот: сколько будет ${question} ? Ответьте числом.`;
+}
+
+export function advanceConsentDialog(state: ConsentState | null, text: string, version = DOCUMENT_VERSION, captcha: CaptchaContext = { question: "2 + 3", expected: "5" }) {
   const value = text.trim();
   const base = {
     step: state?.step ?? "offer", name: state?.customer_name ?? "", phone: state?.phone ?? "",
@@ -62,7 +68,12 @@ export function advanceConsentDialog(state: ConsentState | null, text: string, v
   }
   if (state.step === "reminders") {
     if (value !== REMINDERS_YES && value !== REMINDERS_NO) return { ...base, reply: REMINDERS_PROMPT };
-    return { ...base, event: value === REMINDERS_YES ? "reminders_yes" as const : "reminders_no" as const, step: "name", reply: "Ваше имя ?" };
+    return { ...base, event: value === REMINDERS_YES ? "reminders_yes" as const : "reminders_no" as const, step: "captcha", reply: captchaPrompt(captcha.question) };
+  }
+  if (state.step === "captcha") {
+    return /^\d{1,2}$/.test(value) && value === captcha.expected
+      ? { ...base, event: "captcha" as const, step: "name", name: "", phone: "", reply: NAME_QUESTION }
+      : { ...base, reply: `Ответ неверный. ${captchaPrompt(captcha.question)}` };
   }
   if (state.step === "cancelled") return { ...base, reply: "Для новой заявки отправьте /start." };
   const next = advanceDialog(state, text);

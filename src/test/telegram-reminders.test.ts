@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { reminderDueTimes } from "@/lib/telegram-consent";
-import { deliverReminderBatch, processTelegramReminders, type ReminderJob } from "@/lib/telegram-reminders.server";
+import { deliverReminderBatch, type ReminderJob } from "@/lib/telegram-reminders.server";
 
 const jobs: ReminderJob[] = [1, 2, 3].map((ordinal) => ({ id: `00000000-0000-4000-8000-00000000000${ordinal}`, chat_id: 123, ordinal, request_id: "00000000-0000-4000-8000-000000000010" }));
 
@@ -22,8 +22,5 @@ describe("Three personal Telegram reminders", () => {
     await deliverReminderBatch({ claim: async () => jobs, isActive: async () => true, send, finish });
     expect(send).toHaveBeenCalledTimes(3);
     expect(finish.mock.calls.map((call) => call[1])).toEqual([false, false, false]);
-  });
-  it("cannot send notifications before the legal documents are approved", async () => {
-    expect(await processTelegramReminders()).toEqual({ enabled: false, processed: 0, sent: 0 });
   });
 });
