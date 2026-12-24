@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LegalRouteImport } from './routes/legal'
+import { Route as ApiPublicMaxRemindersRouteImport } from './routes/api/public/max/reminders'
+import { Route as ApiPublicMaxWebhookRouteImport } from './routes/api/public/max/webhook'
 import { Route as ApiPublicTelegramRemindersRouteImport } from './routes/api/public/telegram/reminders'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 
@@ -22,6 +24,16 @@ const IndexRoute = IndexRouteImport.update({
 const LegalRoute = LegalRouteImport.update({
   id: '/legal',
   path: '/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMaxRemindersRoute = ApiPublicMaxRemindersRouteImport.update({
+  id: '/api/public/max/reminders',
+  path: '/api/public/max/reminders',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMaxWebhookRoute = ApiPublicMaxWebhookRouteImport.update({
+  id: '/api/public/max/webhook',
+  path: '/api/public/max/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTelegramRemindersRoute =
@@ -40,12 +52,16 @@ const ApiPublicTelegramWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/legal': typeof LegalRoute
+  '/api/public/max/reminders': typeof ApiPublicMaxRemindersRoute
+  '/api/public/max/webhook': typeof ApiPublicMaxWebhookRoute
   '/api/public/telegram/reminders': typeof ApiPublicTelegramRemindersRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/legal': typeof LegalRoute
+  '/api/public/max/reminders': typeof ApiPublicMaxRemindersRoute
+  '/api/public/max/webhook': typeof ApiPublicMaxWebhookRoute
   '/api/public/telegram/reminders': typeof ApiPublicTelegramRemindersRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
@@ -53,6 +69,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/legal': typeof LegalRoute
+  '/api/public/max/reminders': typeof ApiPublicMaxRemindersRoute
+  '/api/public/max/webhook': typeof ApiPublicMaxWebhookRoute
   '/api/public/telegram/reminders': typeof ApiPublicTelegramRemindersRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
@@ -61,18 +79,24 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/legal'
+    | '/api/public/max/reminders'
+    | '/api/public/max/webhook'
     | '/api/public/telegram/reminders'
     | '/api/public/telegram/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/legal'
+    | '/api/public/max/reminders'
+    | '/api/public/max/webhook'
     | '/api/public/telegram/reminders'
     | '/api/public/telegram/webhook'
   id:
     | '__root__'
     | '/'
     | '/legal'
+    | '/api/public/max/reminders'
+    | '/api/public/max/webhook'
     | '/api/public/telegram/reminders'
     | '/api/public/telegram/webhook'
   fileRoutesById: FileRoutesById
@@ -80,6 +104,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LegalRoute: typeof LegalRoute
+  ApiPublicMaxRemindersRoute: typeof ApiPublicMaxRemindersRoute
+  ApiPublicMaxWebhookRoute: typeof ApiPublicMaxWebhookRoute
   ApiPublicTelegramRemindersRoute: typeof ApiPublicTelegramRemindersRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
 }
@@ -98,6 +124,20 @@ declare module '@tanstack/react-router' {
       path: '/legal'
       fullPath: '/legal'
       preLoaderRoute: typeof LegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/max/reminders': {
+      id: '/api/public/max/reminders'
+      path: '/api/public/max/reminders'
+      fullPath: '/api/public/max/reminders'
+      preLoaderRoute: typeof ApiPublicMaxRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/max/webhook': {
+      id: '/api/public/max/webhook'
+      path: '/api/public/max/webhook'
+      fullPath: '/api/public/max/webhook'
+      preLoaderRoute: typeof ApiPublicMaxWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/telegram/reminders': {
@@ -120,6 +160,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LegalRoute: LegalRoute,
+  ApiPublicMaxRemindersRoute: ApiPublicMaxRemindersRoute,
+  ApiPublicMaxWebhookRoute: ApiPublicMaxWebhookRoute,
   ApiPublicTelegramRemindersRoute: ApiPublicTelegramRemindersRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
 }

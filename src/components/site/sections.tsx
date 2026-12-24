@@ -86,7 +86,15 @@ export function Hero() {
       <div className="bg-scrim-bottom absolute inset-0 -z-10" />
       <div className="mx-auto grid w-full max-w-7xl items-end gap-10 px-5 pb-14 pt-24 sm:px-8 sm:pb-20 md:grid-cols-[minmax(0,1fr)_minmax(0,0.65fr)] md:gap-8">
         <div className="min-w-0">
-          <p className="eyebrow text-primary">Силикон для зимней рыбалки</p>
+          <a
+            href="https://max.ru/se1000014393_1_bot"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="eyebrow inline-flex text-primary underline decoration-primary/40 underline-offset-8 transition-colors hover:text-foreground"
+          >
+            ЗАПИСЬ
+          </a>
+          <p className="eyebrow mt-4 text-primary">Силикон для зимней рыбалки</p>
           <h1 className="mt-4 font-display text-[clamp(3rem,13vw,7.5rem)] font-medium uppercase leading-[0.92] tracking-tight md:text-[clamp(3rem,8.5vw,7.5rem)]">
             {["Тишина.", "Лёд.", "Поклёвка."].map((line, i) => (
               <span

@@ -48,7 +48,7 @@ export function sendTelegramContact(contact: TelegramContact): Promise<boolean> 
   return sendTelegramText(formatTelegramContact(contact));
 }
 
-async function sendTelegramText(text: string): Promise<boolean> {
+export async function sendTelegramText(text: string): Promise<boolean> {
   const token = process.env["TELEGRAM_BOT_TOKEN"];
   if (!token) {
     console.error("Telegram notification is not configured");
