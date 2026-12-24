@@ -29,6 +29,13 @@
       "when": 1797968594862,
       "tag": "0003_telegram_private_access",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798118935270,
+      "tag": "0004_telegram_consent_and_reminder_queue",
+      "breakpoints": true
     }
   ]
 }

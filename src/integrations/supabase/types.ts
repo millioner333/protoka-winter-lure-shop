@@ -70,12 +70,87 @@ export type Database = {
         }
         Relationships: []
       }
+      telegram_consents: {
+        Row: {
+          accepted: boolean
+          chat_id: number
+          created_at: string
+          document_version: string
+          kind: string
+          update_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted: boolean
+          chat_id: number
+          created_at?: string
+          document_version: string
+          kind: string
+          update_id: number
+        }
+        Update: {
+          accepted?: boolean
+          chat_id?: number
+          created_at?: string
+          document_version?: string
+          kind?: string
+          update_id?: number
+        }
+        Relationships: []
+      }
+      telegram_reminders: {
+        Row: {
+          chat_id: number
+          claimed_at: string | null
+          due_at: string
+          id: string
+          ordinal: number
+          request_id: string
+          sent_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          chat_id: number
+          claimed_at?: string | null
+          due_at: string
+          id?: string
+          ordinal: number
+          request_id: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          chat_id?: number
+          claimed_at?: string | null
+          due_at?: string
+          id?: string
+          ordinal?: number
+          request_id?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_reminders_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "contact_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       telegram_sessions: {
         Row: {
           chat_id: number
           customer_name: string
           last_update_id: number
+          legal_version: string | null
+          offer_accepted_at: string | null
           phone: string
+          privacy_accepted_at: string | null
+          reminder_request_id: string | null
+          reminders_opt_in: boolean
           step: string
           updated_at: string
         }
@@ -84,7 +159,12 @@ export type Database = {
           chat_id: number
           customer_name?: string
           last_update_id?: number
+          legal_version?: string | null
+          offer_accepted_at?: string | null
           phone?: string
+          privacy_accepted_at?: string | null
+          reminder_request_id?: string | null
+          reminders_opt_in?: boolean
           step?: string
           updated_at?: string
         }
@@ -92,7 +172,12 @@ export type Database = {
           chat_id?: number
           customer_name?: string
           last_update_id?: number
+          legal_version?: string | null
+          offer_accepted_at?: string | null
           phone?: string
+          privacy_accepted_at?: string | null
+          reminder_request_id?: string | null
+          reminders_opt_in?: boolean
           step?: string
           updated_at?: string
         }
@@ -137,6 +222,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_telegram_consent_step: {
+        Args: {
+          p_chat_id: number
+          p_event: string
+          p_expected: number
+          p_name: string
+          p_phone: string
+          p_product: string
+          p_reply: string
+          p_step: string
+          p_support?: string
+          p_update_id: number
+          p_version: string
+        }
+        Returns: Json
+      }
       apply_telegram_step: {
         Args: {
           p_chat_id: number
@@ -150,6 +251,12 @@ export type Database = {
         }
         Returns: Json
       }
+      claim_telegram_reminders: { Args: { p_limit?: number }; Returns: Json }
+      finish_telegram_reminder: {
+        Args: { p_id: string; p_sent: boolean }
+        Returns: undefined
+      }
+      telegram_reminder_is_active: { Args: { p_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

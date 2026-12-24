@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { advanceDialog, telegramUpdateSchema } from "./telegram-dialog";
+import { advanceConsentDialog, APPROVED_DOCUMENT_VERSION, consentKeyboard } from "./telegram-consent";
 
 export function webhookSecret(token: string) {
   return createHash("sha256").update(`protoka-telegram-webhook:${token}`).digest("hex");
@@ -17,10 +18,10 @@ const deliverySchema = z.object({
   reply_sent: z.boolean().optional(), owner_sent: z.boolean().optional(),
 });
 
-async function sendMessage(token: string, chatId: number | string, text: string) {
+async function sendMessage(token: string, chatId: number | string, text: string, withKeyboard = false) {
   const response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true } }),
+    body: JSON.stringify({ chat_id: chatId, text, link_preview_options: { is_disabled: true }, ...(withKeyboard ? { reply_markup: consentKeyboard(text) } : {}) }),
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) { console.error("Telegram dialog delivery failed", { status: response.status }); throw new Error("Telegram unavailable"); }
@@ -45,13 +46,18 @@ export async function handleTelegramWebhook(request: Request): Promise<Response>
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     for (let attempt = 0; attempt < 3; attempt++) {
-      const { data: state, error: readError } = await supabaseAdmin.from("telegram_sessions").select("step,customer_name,phone,last_update_id").eq("chat_id", chatId).maybeSingle();
+      const { data: state, error: readError } = await supabaseAdmin.from("telegram_sessions").select("step,customer_name,phone,last_update_id,legal_version,offer_accepted_at,privacy_accepted_at,reminders_opt_in").eq("chat_id", chatId).maybeSingle();
       if (readError) throw new Error("Session read failed");
-      const next = advanceDialog(state, text);
-      const { data, error } = await supabaseAdmin.rpc("apply_telegram_step", {
+      const version = APPROVED_DOCUMENT_VERSION;
+      const consentNext = version ? advanceConsentDialog(state, text, version) : null;
+      const next = consentNext ?? advanceDialog(state, text);
+      const args = {
         p_chat_id: chatId, p_update_id: update_id, p_expected: state?.last_update_id ?? -1,
         p_step: next.step, p_name: next.name, p_phone: next.phone, p_product: next.product as unknown as string, p_reply: next.reply,
-      });
+      };
+      const { data, error } = consentNext && version
+        ? await supabaseAdmin.rpc("apply_telegram_consent_step", { ...args, p_event: consentNext.event, p_version: version, p_support: consentNext.support as unknown as string })
+        : await supabaseAdmin.rpc("apply_telegram_step", args);
       if (error) throw new Error("Dialog save failed");
       const delivery = deliverySchema.parse(data);
       if (delivery.conflict) continue;
@@ -62,7 +68,7 @@ export async function handleTelegramWebhook(request: Request): Promise<Response>
         if (markError) throw new Error("Delivery mark failed");
       }
       if (delivery.reply && !delivery.reply_sent) {
-        await sendMessage(token, chatId, delivery.reply);
+        await sendMessage(token, chatId, delivery.reply, !!version);
         const { error: markError } = await supabaseAdmin.from("telegram_updates").update({ reply_sent: true }).eq("update_id", update_id);
         if (markError) throw new Error("Reply mark failed");
       }
