@@ -43,6 +43,13 @@
       "when": 1798136592563,
       "tag": "0005_telegram_captcha_step_and_retention",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798138358151,
+      "tag": "0006_max_bot_applications_and_reminders",
+      "breakpoints": true
     }
   ]
 }

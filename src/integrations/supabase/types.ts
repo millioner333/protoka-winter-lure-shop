@@ -39,6 +39,159 @@ export type Database = {
         }
         Relationships: []
       }
+      max_consents: {
+        Row: {
+          accepted: boolean
+          created_at: string
+          document_version: string
+          kind: string
+          update_key: string
+          user_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted: boolean
+          created_at?: string
+          document_version: string
+          kind: string
+          update_key: string
+          user_id: number
+        }
+        Update: {
+          accepted?: boolean
+          created_at?: string
+          document_version?: string
+          kind?: string
+          update_key?: string
+          user_id?: number
+        }
+        Relationships: []
+      }
+      max_reminders: {
+        Row: {
+          claimed_at: string | null
+          due_at: string
+          id: string
+          ordinal: number
+          request_id: string
+          sent_at: string | null
+          status: string
+          user_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string | null
+          due_at: string
+          id?: string
+          ordinal: number
+          request_id: string
+          sent_at?: string | null
+          status?: string
+          user_id: number
+        }
+        Update: {
+          claimed_at?: string | null
+          due_at?: string
+          id?: string
+          ordinal?: number
+          request_id?: string
+          sent_at?: string | null
+          status?: string
+          user_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "max_reminders_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "contact_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      max_sessions: {
+        Row: {
+          customer_name: string
+          last_update_at: number
+          last_update_key: string
+          legal_version: string | null
+          offer_accepted_at: string | null
+          phone: string
+          privacy_accepted_at: string | null
+          reminder_request_id: string | null
+          reminders_opt_in: boolean
+          step: string
+          updated_at: string
+          user_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          customer_name?: string
+          last_update_at?: number
+          last_update_key?: string
+          legal_version?: string | null
+          offer_accepted_at?: string | null
+          phone?: string
+          privacy_accepted_at?: string | null
+          reminder_request_id?: string | null
+          reminders_opt_in?: boolean
+          step?: string
+          updated_at?: string
+          user_id: number
+        }
+        Update: {
+          customer_name?: string
+          last_update_at?: number
+          last_update_key?: string
+          legal_version?: string | null
+          offer_accepted_at?: string | null
+          phone?: string
+          privacy_accepted_at?: string | null
+          reminder_request_id?: string | null
+          reminders_opt_in?: boolean
+          step?: string
+          updated_at?: string
+          user_id?: number
+        }
+        Relationships: []
+      }
+      max_updates: {
+        Row: {
+          created_at: string
+          owner_sent: boolean
+          owner_text: string | null
+          reply: string
+          reply_sent: boolean
+          request_id: string | null
+          update_at: number
+          update_key: string
+          user_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          owner_sent?: boolean
+          owner_text?: string | null
+          reply: string
+          reply_sent?: boolean
+          request_id?: string | null
+          update_at: number
+          update_key: string
+          user_id: number
+        }
+        Update: {
+          created_at?: string
+          owner_sent?: boolean
+          owner_text?: string | null
+          reply?: string
+          reply_sent?: boolean
+          request_id?: string | null
+          update_at?: number
+          update_key?: string
+          user_id?: number
+        }
+        Relationships: []
+      }
       order_requests: {
         Row: {
           comment: string | null
@@ -222,6 +375,37 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_max_consent_step: {
+        Args: {
+          p_event: string
+          p_expected_key: string
+          p_name: string
+          p_phone: string
+          p_product: string
+          p_reply: string
+          p_step: string
+          p_support?: string
+          p_update_at: number
+          p_update_key: string
+          p_user_id: number
+          p_version: string
+        }
+        Returns: Json
+      }
+      apply_max_step: {
+        Args: {
+          p_expected_key: string
+          p_name: string
+          p_phone: string
+          p_product: string
+          p_reply: string
+          p_step: string
+          p_update_at: number
+          p_update_key: string
+          p_user_id: number
+        }
+        Returns: Json
+      }
       apply_telegram_consent_step: {
         Args: {
           p_chat_id: number
@@ -251,11 +435,17 @@ export type Database = {
         }
         Returns: Json
       }
+      claim_max_reminders: { Args: { p_limit?: number }; Returns: Json }
       claim_telegram_reminders: { Args: { p_limit?: number }; Returns: Json }
+      finish_max_reminder: {
+        Args: { p_id: string; p_sent: boolean }
+        Returns: undefined
+      }
       finish_telegram_reminder: {
         Args: { p_id: string; p_sent: boolean }
         Returns: undefined
       }
+      max_reminder_is_active: { Args: { p_id: string }; Returns: boolean }
       purge_expired_requests: {
         Args: Record<PropertyKey, never>
         Returns: undefined
